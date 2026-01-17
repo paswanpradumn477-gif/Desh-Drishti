@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>देश दृष्टि - GNews App</title>
+    <style>
+        /* CSS Variables - default theme (Red) */
+        :root {
+            --primary: #d32f2f;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #212121;
+            --text-light: #606060;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Themes */
+        body.theme-dark { --primary: #bb86fc; --bg: #121212; --card: #1e1e1e; --text: #e1e1e1; --text-light: #b0b0b0; }
+        body.theme-ocean { --primary: #0288d1; --bg: #e1f5fe; --card: #ffffff; --text: #01579b; --text-light: #0277bd; }
+        body.theme-forest { --primary: #2e7d32; --bg: #e8f5e9; --card: #ffffff; --text: #1b5e20; --text-light: #388e3c; }
+        body.theme-sunset { --primary: #ef6c00; --bg: #fff3e0; --card: #ffffff; --text: #e65100; --text-light: #f57c00; }
+        body.theme-purple { --primary: #7b1fa2; --bg: #f3e5f5; --card: #ffffff; --text: #4a148c; --text-light: #6a1b9a; }
+        body.theme-gold { --primary: #fbc02d; --bg: #fffde7; --card: #ffffff; --text: #f57f17; --text-light: #bc9b00; }
+        body.theme-teal { --primary: #00796b; --bg: #e0f2f1; --card: #ffffff; --text: #004d40; --text-light: #00695c; }
+        body.theme-pink { --primary: #c2185b; --bg: #fce4ec; --card: #ffffff; --text: #880e4f; --text-light: #ad1457; }
+        body.theme-minimal { --primary: #455a64; --bg: #eceff1; --card: #ffffff; --text: #263238; --text-light: #37474f; }
+        body.theme-midnight { --primary: #3f51b5; --bg: #1a237e; --card: #283593; --text: #ffffff; --text-light: #c5cae9; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); transition: background 0.3s; }
+
+        header {
+            background: var(--primary); color: white; padding: 10px 1rem;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .menu-btn { font-size: 1.8rem; cursor: pointer; background: none; border: none; color: white; }
+        .header-center { display: flex; flex-direction: column; align-items: center; flex-grow: 1; }
+        .app-logo { height: 50px; width: auto; margin-bottom: 2px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.2)); }
+        header h1 { font-size: 1.2rem; text-align: center; font-weight: bold; }
+
+        .sidebar {
+            position: fixed; left: -280px; top: 0; width: 280px; height: 100%;
+            background: var(--card); z-index: 2000; transition: 0.3s;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.2); padding: 20px; overflow-y: auto;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar h2 { margin-bottom: 15px; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .theme-item {
+            padding: 10px; margin-bottom: 6px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; font-weight: 600; border: 1px solid #ddd;
+        }
+        .color-dot { width: 18px; height: 18px; border-radius: 50%; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center;
+        }
+        .modal-content { background: var(--card); padding: 25px; border-radius: 15px; max-width: 400px; width: 90%; position: relative; }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; }
+
+        .category-container {
+            background: var(--card); padding: 12px 0; position: sticky; top: 95px;
+            z-index: 999; display: flex; overflow-x: auto; scrollbar-width: none;
+        }
+        .category-bar { display: flex; gap: 10px; padding: 0 15px; }
+        .cat-btn {
+            white-space: nowrap; padding: 8px 18px; border: none; background: #eee;
+            border-radius: 20px; cursor: pointer; font-weight: 600;
+        }
+        .cat-btn.active { background: var(--primary); color: white; }
+
+        .news-container {
+            max-width: 1200px; margin: 20px auto; padding: 0 15px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+        }
+        .news-card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+        .news-image { width: 100%; height: 180px; object-fit: cover; }
+        .news-content { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .news-title { font-size: 1.1rem; margin-bottom: 10px; font-weight: bold; }
+        .news-desc { font-size: 0.9rem; color: var(--text-light); margin-bottom: 15px; flex-grow: 1; }
+        .btn-read { background: var(--primary); color: white; text-decoration: none; padding: 8px; text-align: center; border-radius: 5px; font-weight: bold; }
+
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1500; }
+        .overlay.active { display: block; }
+
+        .loader { text-align: center; grid-column: 1/-1; padding: 40px; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #ddd; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleContactModal()">&times;</span>
+            <h3 style="color:var(--primary)">संपर्क करें</h3>
+            <p><strong>Email:</strong> paswanpradumn477@gmail.com</p>
+            <p><strong>Developer:</strong> Krishna</p>
+        </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h2>थीम चुनें</h2>
+        <div onclick="setTheme('default')" class="theme-item"><span class="color-dot" style="background:#d32f2f"></span> लाल</div>
+        <div onclick="setTheme('dark')" class="theme-item"><span class="color-dot" style="background:#bb86fc"></span> डार्क</div>
+        <div onclick="setTheme('ocean')" class="theme-item"><span class="color-dot" style="background:#0288d1"></span> नीला</div>
+        <div onclick="setTheme('forest')" class="theme-item"><span class="color-dot" style="background:#2e7d32"></span> हरा</div>
+        <div onclick="setTheme('sunset')" class="theme-item"><span class="color-dot" style="background:#ef6c00"></span> ऑरेंज</div>
+        <div onclick="setTheme('midnight')" class="theme-item"><span class="color-dot" style="background:#1a237e"></span> मिडनाइट</div>
+        <br>
+        <button onclick="toggleContactModal()" style="width:100%; padding:10px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">Contact Us</button>
+    </div>
+
+    <header>
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <div class="header-center">
+            <img src="https://i.ibb.co/xtHDQ0M3/20260105-155412.png" alt="Logo" class="app-logo">
+            <h1>देश दृष्टि</h1>
+        </div>
+        <div style="width: 40px;"></div>
+    </header>
+
+    <div class="category-container">
+        <div class="category-bar">
+            <button class="cat-btn active" onclick="loadCategory('general', this)">मुख्य</button>
+            <button class="cat-btn" onclick="loadCategory('nation', this)">भारत</button>
+            <button class="cat-btn" onclick="loadCategory('business', this)">बिज़नेस</button>
+            <button class="cat-btn" onclick="loadCategory('sports', this)">खेल</button>
+            <button class="cat-btn" onclick="loadCategory('entertainment', this)">मनोरंजन</button>
+            <button class="cat-btn" onclick="loadCategory('technology', this)">टेक</button>
+        </div>
+    </div>
+
+    <div class="news-container" id="news-grid"></div>
+
+    <script>
+        // NEW API KEY APPLIED HERE
+        const API_KEY = "f184d2ccdd16c75e52babeab0aaa2056";
+
+        const grid = document.getElementById('news-grid');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const contactModal = document.getElementById('contactModal');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleContactModal() {
+            contactModal.style.display = (contactModal.style.display === "flex") ? "none" : "flex";
+            if(sidebar.classList.contains('active')) toggleMenu();
+        }
+
+        function setTheme(theme) {
+            document.body.className = (theme === 'default') ? '' : 'theme-' + theme;
+            localStorage.setItem('userTheme', theme);
+            toggleMenu();
+        }
+
+        async function fetchNews(category = 'general') {
+            grid.innerHTML = `<div class="loader"><div class="spinner"></div><br>लोड हो रहा है...</div>`;
+            const url = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=hi&country=in&max=10&apikey=${API_KEY}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.articles && data.articles.length > 0) {
+                    displayNews(data.articles);
+                } else {
+                    grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; padding:20px;">खबरें नहीं मिल सकीं। (API Limit reached or error)</p>`;
+                }
+            } catch (e) {
+                grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; padding:20px;">नेटवर्क एरर। कृपया इंटरनेट चेक करें।</p>`;
+            }
+        }
+
+        function displayNews(articles) {
+            grid.innerHTML = '';
+            articles.forEach(article => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    <img src="${article.image || 'https://via.placeholder.com/400x200'}" class="news-image">
+                    <div class="news-content">
+                        <h2 class="news-title">${article.title}</h2>
+                        <p class="news-desc">${article.description || ''}</p>
+                        <a href="${article.url}" target="_blank" class="btn-read">पूरी खबर पढ़ें</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function loadCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            fetchNews(cat);
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('userTheme');
+            if(savedTheme) setTheme(savedTheme);
+            fetchNews('general');
+        };
+    </script>
+</body>
+</html>
